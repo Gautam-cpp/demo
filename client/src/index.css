@@ -1,0 +1,79 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Work+Sans:wght@300;400;500;600&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-whatsapp-green: #25D366;
+  --color-whatsapp-dark: #075E54;
+  --color-whatsapp-teal: #128C7E;
+  --color-whatsapp-light: #DCF8C6;
+  --color-whatsapp-bg: #0B141A;
+  --color-whatsapp-panel: #111B21;
+  --color-whatsapp-bubble-dark: #202C33;
+  --color-whatsapp-bubble-light: #005C4B;
+  --color-whatsapp-input: #2A3942;
+  --color-whatsapp-text: #E9EDEF;
+  --color-whatsapp-text-secondary: #8696A0;
+  --color-whatsapp-divider: #222D34;
+  --color-whatsapp-system: #8BA3BA;
+  --font-heading: 'DM Serif Display', serif;
+  --font-body: 'Work Sans', sans-serif;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #374045 transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: #374045;
+  border-radius: 3px;
+}
+
+@keyframes bubble-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-bubble-in {
+  animation: bubble-in 0.3s ease-out both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.5s ease-out both;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s ease-in-out infinite;
+}
