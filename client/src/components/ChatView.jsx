@@ -3,6 +3,11 @@ import MessageBubble from './MessageBubble';
 
 const WA_DOODLE_BG = `url("data:image/svg+xml,%3Csvg width='80' height='80' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10 10h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM2 18h4v4H2zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM10 26h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM2 34h4v4H2zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM10 42h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM2 50h4v4H2zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM10 58h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zM2 66h4v4H2zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4zm8 0h4v4h-4z' fill='%23ffffff' fill-opacity='0.015'/%3E%3C/svg%3E")`;
 
+// Escape regex special chars for user input
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 function DateDivider({ label }) {
   return (
     <div className="flex justify-center my-3">
@@ -27,6 +32,12 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
   const chatRef = useRef(null);
   const [ready, setReady] = useState(false);
   const [atBottom, setAtBottom] = useState(true);
+  const [atTop, setAtTop] = useState(true);
+  const [query, setQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [activeResult, setActiveResult] = useState(0);
+  const searchInputRef = useRef(null);
+  const highlightRefs = useRef([]);
 
   // Flatten all items once
   const flatItems = useMemo(() => {
@@ -47,6 +58,76 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
   }, [groups, systemMessages]);
 
   const totalMessages = flatItems.filter(i => i.type === 'message').length;
+
+  // Search: flatten message list with match indices
+  const searchResults = useMemo(() => {
+    if (!query.trim()) return null;
+    const pattern = new RegExp(escapeRegex(query.trim()), 'gi');
+    const results = [];
+    let globalIdx = 0;
+    for (const item of flatItems) {
+      if (item.type === 'message') {
+        const text = `${item.data.sender}: ${item.data.message}`;
+        const matches = [...text.matchAll(pattern)];
+        if (matches.length > 0) {
+          results.push({ idx: globalIdx, item, preview: text.slice(0, 120) });
+        }
+        globalIdx++;
+      }
+    }
+    return results.length > 0 ? results : [];
+  }, [query, flatItems]);
+
+  // Reset active result index when query changes
+  useEffect(() => { setActiveResult(0); }, [query]);
+
+  // Scroll to active search result after re-render
+  useEffect(() => {
+    if (!searchOpen || !searchResults?.length || activeResult < 0) return;
+    // Refs are already populated from the render cycle above
+    requestAnimationFrame(() => {
+      const el = highlightRefs.current[activeResult];
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    });
+  }, [activeResult, searchOpen, searchResults, query]);
+
+  const goToResult = useCallback((dir) => {
+    if (!searchResults?.length) return;
+    setActiveResult(prev => {
+      const next = prev + dir;
+      if (next < 0) return searchResults.length - 1;
+      if (next >= searchResults.length) return 0;
+      return next;
+    });
+  }, [searchResults]);
+
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    setTimeout(() => searchInputRef.current?.focus(), 50);
+  }, []);
+
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    setQuery('');
+    setActiveResult(0);
+  }, []);
+
+  // Keyboard shortcut: Ctrl/Cmd+F to open search
+  useEffect(() => {
+    const handler = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+        e.preventDefault();
+        openSearch();
+      }
+      if (e.key === 'Escape' && searchOpen) {
+        closeSearch();
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [searchOpen, openSearch, closeSearch]);
 
   // Prepare off-screen: scroll to bottom, then reveal
   useEffect(() => {
@@ -73,9 +154,15 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
     if (el) el.scrollTop = el.scrollHeight;
   }, []);
 
+  const scrollToTop = useCallback(() => {
+    const el = chatRef.current;
+    if (el) el.scrollTop = 0;
+  }, []);
+
   const handleScroll = useCallback((e) => {
     const el = e.target;
     setAtBottom(el.scrollHeight - el.scrollTop - el.clientHeight < 120);
+    setAtTop(el.scrollTop < 120);
   }, []);
 
   return (
@@ -112,10 +199,68 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
         )}
 
         <div className="flex-1 min-w-0" />
-        <span className="text-[11px] text-whatsapp-text-secondary shrink-0 tabular-nums">
-          {totalMessages.toLocaleString()} messages
+
+        {/* Search toggle */}
+        <button
+          onClick={searchOpen ? () => searchInputRef.current?.focus() : openSearch}
+          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${searchOpen ? 'bg-white/[0.08] text-whatsapp-text' : 'text-whatsapp-text-secondary hover:bg-white/[0.05] hover:text-whatsapp-text'}`}
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="11" cy="11" r="8" />
+            <path d="M21 21l-4.35-4.35" />
+          </svg>
+        </button>
+
+        <span className="text-[11px] text-whatsapp-text-secondary shrink-0 tabular-nums hidden sm:block">
+          {totalMessages.toLocaleString()}
         </span>
       </div>
+
+      {/* Search bar */}
+      {searchOpen && (
+        <div className="flex items-center gap-2 px-4 py-2 bg-whatsapp-panel border-b border-whatsapp-divider shrink-0 animate-fade-up">
+          <input
+            ref={searchInputRef}
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search in chat..."
+            className="flex-1 bg-transparent text-[13px] text-whatsapp-text outline-none placeholder:text-whatsapp-text-secondary"
+            onKeyDown={(e) => {
+              if (e.key === 'ArrowDown') { e.preventDefault(); goToResult(1); }
+              if (e.key === 'ArrowUp') { e.preventDefault(); goToResult(-1); }
+            }}
+          />
+          <div className="flex items-center gap-0.5 shrink-0">
+            {query.trim() && searchResults !== null && (
+              <span className="text-[11px] text-whatsapp-text-secondary tabular-nums pr-2 tabular-nums">
+                {searchResults.length === 0 ? 'No results' : `${activeResult + 1} / ${searchResults.length}`}
+              </span>
+            )}
+            <button
+              onClick={() => goToResult(-1)}
+              disabled={!searchResults?.length}
+              className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/[0.05] text-whatsapp-text-secondary transition-colors disabled:opacity-30 disabled:cursor-default"
+            >
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 9L7 5L11 9" /></svg>
+            </button>
+            <button
+              onClick={() => goToResult(1)}
+              disabled={!searchResults?.length}
+              className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/[0.05] text-whatsapp-text-secondary transition-colors disabled:opacity-30 disabled:cursor-default"
+            >
+              <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 5L7 9L11 5" /></svg>
+            </button>
+          </div>
+          <div className="w-px h-4 bg-whatsapp-divider mx-1 shrink-0" />
+          <button
+            onClick={closeSearch}
+            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/[0.08] text-whatsapp-text-secondary transition-colors"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+      )}
 
       {/* Chat body */}
       <div
@@ -138,23 +283,64 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
           </div>
         )}
 
-        {flatItems.map((item) => {
-          if (item.type === 'divider') {
-            return <DateDivider key={`d-${item.label}`} label={item.label} />;
-          }
-          if (item.type === 'system') {
-            return <SystemMessage key={item.id} text={item.message} />;
-          }
+        {(() => {
+          highlightRefs.current = [];
+          let resultCounter = 0;
 
-          return (
-            <div key={item.data.id} className="mb-0.5 px-0.5">
-              <MessageBubble message={item.data} />
-            </div>
-          );
-        })}
+          return flatItems.map((item) => {
+            if (item.type === 'divider') {
+              return <DateDivider key={`d-${item.label}`} label={item.label} />;
+            }
+            if (item.type === 'system') {
+              return <SystemMessage key={item.id} text={item.message} />;
+            }
+
+            const msgIdx = item.idx;
+            const isSearchActive = searchOpen && query.trim() && searchResults;
+            const resultIdx = searchResults?.findIndex(r => r.idx === msgIdx) ?? -1;
+            const isMatch = resultIdx >= 0;
+
+            // Dim non-matching messages during search
+            const dimmed = isSearchActive && !isMatch;
+
+            // Collect highlight ref
+            if (isMatch) {
+              const thisResult = resultCounter;
+              resultCounter++;
+              return (
+                <div
+                  key={item.data.id}
+                  className={`mb-0.5 px-0.5 transition-opacity duration-150 ${dimmed ? 'opacity-15' : ''}`}
+                  ref={el => { highlightRefs.current[thisResult] = el; }}
+                >
+                  <MessageBubble message={item.data} highlight={isMatch ? query : null} isActive={resultIdx === activeResult} />
+                </div>
+              );
+            }
+
+            return (
+              <div key={item.data.id} className={`mb-0.5 px-0.5 transition-opacity duration-150 ${dimmed ? 'opacity-15' : ''}`}>
+                <MessageBubble message={item.data} />
+              </div>
+            );
+          });
+        })()}
 
         {flatItems.length > 0 && <div className="h-4" />}
       </div>
+
+      {/* Scroll to top */}
+      {!atTop && (
+        <button
+          onClick={scrollToTop}
+          className="fixed top-24 right-6 w-10 h-10 rounded-full bg-whatsapp-bubble-dark shadow-lg flex items-center justify-center text-whatsapp-text-secondary hover:bg-whatsapp-input transition-colors z-20"
+          style={{ animation: 'fade-up 0.3s ease-out both' }}
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M18 15l-6-6-6 6" />
+          </svg>
+        </button>
+      )}
 
       {/* Scroll to bottom */}
       {!atBottom && (

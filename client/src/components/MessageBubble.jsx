@@ -1,6 +1,11 @@
-function formatMessage(text) {
-  // Handle WhatsApp formatting: *bold*, _italic_, ~strikethrough~, ```code```
-  let result = text
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function formatMessage(text, highlight = null) {
+  let result = escapeHtml(text)
 
     // Bold: *text*
     .replace(/\*([^*]+)\*/g, '<strong>$1</strong>')
@@ -10,6 +15,13 @@ function formatMessage(text) {
     .replace(/~([^~]+)~/g, '<del>$1</del>')
     // Code: ```text```
     .replace(/```([\s\S]*?)```/g, '<code>$1</code>');
+
+  // Highlight search matches
+  if (highlight) {
+    const escaped = highlight.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped, 'gi');
+    result = result.replace(re, '<mark class="bg-yellow-400/40 text-white rounded-sm px-0.5">$&</mark>');
+  }
 
   // Detect links
   result = result.replace(
@@ -26,17 +38,18 @@ function formatMessage(text) {
   return result;
 }
 
-export default function MessageBubble({ message }) {
+export default function MessageBubble({ message, highlight = null, isActive = false }) {
   const { sender, message: content, time, isMine } = message;
 
   return (
     <div className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
       <div
         className={`
-          max-w-[75%] md:max-w-[65%] rounded-lg px-3 py-2 relative
+          max-w-[75%] md:max-w-[65%] rounded-lg px-3 py-2 relative transition-all duration-150
           ${isMine
             ? 'bg-whatsapp-bubble-light rounded-tr-sm'
             : 'bg-whatsapp-bubble-dark rounded-tl-sm'}
+          ${isActive ? 'ring-2 ring-yellow-400/60 ring-offset-1 ring-offset-[#081117]' : ''}
         `}
       >
         {/* Sender name */}
@@ -49,7 +62,7 @@ export default function MessageBubble({ message }) {
         {/* Message content */}
         <div
           className="text-[14.5px] leading-snug break-words text-whatsapp-text"
-          dangerouslySetInnerHTML={{ __html: formatMessage(content) }}
+          dangerouslySetInnerHTML={{ __html: formatMessage(content, highlight) }}
         />
 
         {/* Timestamp */}
