@@ -4,23 +4,46 @@ import useChatAnalytics from './hooks/useChatAnalytics';
 import FileUploader from './FileUploader';
 import ChatView from './components/ChatView';
 import Dashboard from './components/Dashboard';
+import RAGPlayground from './components/RAGPlayground';
+import { uploadFile } from './services/api';
 
 export default function App() {
   const { groups, systemMessages, stats, pov, parse, changePov, reset, parsed, rawMessages, senders } = useChatParser();
   const analytics = useChatAnalytics(rawMessages);
   const [fileName, setFileName] = useState(null);
-  const [view, setView] = useState('dashboard');
+  const [view, setView] = useState('upload');
+  const [uploadStatus, setUploadStatus] = useState(null);
 
-  const handleFileLoad = (rawText, name) => {
+  const handleFileLoad = async (rawText, name) => {
+    // Parse client-side
     parse(rawText);
     setFileName(name);
+
+    // Upload to backend for RAG (this may take a while for indexing)
+    const blob = new Blob([rawText], { type: 'text/plain' });
+    const fileObj = new File([blob], name, { type: 'text/plain' });
+    try {
+      const result = await uploadFile(fileObj);
+      setUploadStatus({ success: true, message: result.message, done: true });
+    } catch (err) {
+      setUploadStatus({ success: false, message: err.message });
+    }
   };
 
   const handleBack = () => {
     reset();
     setFileName(null);
-    setView('dashboard');
+    setUploadStatus(null);
+    setView('upload');
   };
+
+  if (view === 'rag') {
+    return (
+      <div className="flex flex-col h-screen bg-whatsapp-bg font-body text-whatsapp-text">
+        <RAGPlayground onBack={() => setView('dashboard')} uploadStatus={uploadStatus} />
+      </div>
+    );
+  }
 
   if (parsed && groups.length > 0) {
     // Dashboard view with toggle to chat
@@ -44,6 +67,12 @@ export default function App() {
             <span className="text-[11px] text-whatsapp-text-secondary tabular-nums hidden sm:block">
               {(stats.total || 0).toLocaleString()} msgs
             </span>
+            <button
+              onClick={() => setView('rag')}
+              className="text-[12px] px-3 py-1.5 rounded-lg bg-whatsapp-teal/15 text-whatsapp-teal font-medium hover:bg-whatsapp-teal/25 transition-colors shrink-0"
+            >
+              RAG Playground
+            </button>
             <button
               onClick={() => setView('chat')}
               className="text-[12px] px-3 py-1.5 rounded-lg bg-whatsapp-green/15 text-whatsapp-green font-medium hover:bg-whatsapp-green/25 transition-colors shrink-0"

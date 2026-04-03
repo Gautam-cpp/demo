@@ -47,22 +47,36 @@ function WordCloud({ data }) {
   );
 
   const maxFreq = data[0]?.[1] || 1;
+  const totalCount = data.reduce((s, [, c]) => s + c, 0);
 
   return (
-    <div className="flex flex-wrap gap-2 items-center justify-center p-4">
-      {data.map(([word, count]) => {
-        const size = 0.7 + (count / maxFreq) * 1.6;
-        return (
-          <span
-            key={word}
-            className="text-whatsapp-text tabular-nums hover:text-whatsapp-green transition-colors cursor-default"
-            style={{ fontSize: `${size}em` }}
-            title={`${word} (${count})`}
-          >
-            {word}
-          </span>
-        );
-      })}
+    <div className="p-5">
+      <div className="flex flex-wrap items-baseline justify-center gap-x-3 gap-y-2">
+        {data.map(([word, count], i) => {
+          const ratio = count / maxFreq;
+          const scale = 0.55 + ratio * 2.8;
+          const opacity = 0.25 + ratio * 0.75;
+          const hue = ratio > 0.7 ? '#25D366' : ratio > 0.4 ? '#8696A0' : '#4A5A66';
+
+          return (
+            <span
+              key={word}
+              className="tabular-nums hover:!text-whatsapp-green transition-colors duration-200 cursor-default"
+              style={{
+                fontSize: `${scale}rem`,
+                lineHeight: 1.1,
+                color: hue,
+                opacity: Math.min(opacity + 0.15, 1),
+                animationDelay: `${i * 40}ms`,
+                fontWeight: ratio > 0.6 ? 600 : ratio > 0.3 ? 400 : 300,
+              }}
+              title={`${word}&nbsp;— used ${count} times (${((count / totalCount) * 100).toFixed(1)}% of top words)`}
+            >
+              {word}
+            </span>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -196,21 +210,31 @@ export default function Dashboard({ stats, rawMessages }) {
                 </div>
               </SectionWrapper>
 
-              <SectionWrapper title="Top 10 Breakdown">
-                <div className="space-y-2">
-                  {stats.wordFreq?.slice(0, 10).map(([word, count], idx) => {
+              <SectionWrapper title="Top 20 Breakdown">
+                <div className="space-y-1.5">
+                  {stats.wordFreq?.map(([word, count], idx) => {
                     const maxCount = stats.wordFreq?.[0]?.[1] || 1;
+                    const pctOfTotal = count / maxCount;
+                    const rank = idx + 1;
+                    // Color tier
+                    const barColor = rank <= 3 ? 'bg-whatsapp-green' : rank <= 10 ? 'bg-whatsapp-teal' : 'bg-whatsapp-text-secondary/40';
+                    const glow = rank <= 3 ? 'shadow-lg shadow-whatsapp-green/10' : '';
+
                     return (
-                      <div key={word} className="flex items-center gap-3">
-                        <span className="text-[13px] text-whatsapp-text/60 tabular-nums w-5 text-right">{idx + 1}</span>
-                        <span className="text-[14px] text-whatsapp-text min-w-[80px] font-medium">{word}</span>
-                        <div className="flex-1 bg-whatsapp-input rounded-full h-5 overflow-hidden">
+                      <div key={word} className={`group flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-whatsapp-bubble-dark transition-colors duration-150 ${glow}`}>
+                        <span className="text-[11px] text-[#4A5A66] tabular-nums w-5 text-center font-semibold shrink-0">
+                          {rank}
+                        </span>
+                        <span className="text-[14px] text-whatsapp-text min-w-[90px] font-medium tracking-wide shrink-0 group-hover:text-whatsapp-green transition-colors duration-150">
+                          {word}
+                        </span>
+                        <div className="flex-1 bg-whatsapp-input/60 rounded-full h-6 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-whatsapp-green/30"
-                            style={{ width: `${(count / maxCount) * 100}%` }}
+                            className={`h-full rounded-full ${barColor} transition-all duration-300 ease-out`}
+                            style={{ width: `${pctOfTotal * 100}%`, opacity: 0.2 + pctOfTotal * 0.7 }}
                           />
                         </div>
-                        <span className="text-[12px] text-whatsapp-text-secondary tabular-nums w-8 text-right">{count}</span>
+                        <span className="text-[12px] text-whatsapp-text-secondary tabular-nums w-10 text-right group-hover:text-whatsapp-text transition-colors duration-150">{count}</span>
                       </div>
                     );
                   })}
