@@ -166,7 +166,7 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
   }, []);
 
   return (
-    <div className="flex flex-col h-screen max-h-screen overflow-hidden bg-whatsapp-bg">
+    <div className="flex flex-col h-full min-h-0 bg-whatsapp-bg">
       {/* Chat header */}
       <div className="flex items-center gap-3 px-4 py-2.5 bg-whatsapp-panel border-b border-whatsapp-divider z-10 shrink-0">
         <button

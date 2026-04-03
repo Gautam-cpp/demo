@@ -2,7 +2,13 @@
   "permissions": {
     "allow": [
       "Bash(pnpm add:*)",
-      "Bash(npx vite:*)"
+      "Bash(npx vite:*)",
+      "WebSearch",
+      "Bash(curl -s http://localhost:5173)",
+      "Bash(pkill -f \"vite --port\")",
+      "Bash(node /tmp/test-parser.js)",
+      "Bash(node:*)",
+      "Bash(pkill -f vite)"
     ]
   }
 }

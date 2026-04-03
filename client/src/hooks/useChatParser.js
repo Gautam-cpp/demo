@@ -16,9 +16,10 @@ export default function useChatParser() {
       const result = parseChat(rawText);
       setRawResult(result);
       setParsed(true);
-      // Auto-detect POV as the most active sender
-      if (result.senders.length > 0) {
-        setPov(result.senders[0]);
+      // Auto-detect POV as the sender with the most messages (isMine flag from parser)
+      const topSender = result.messages.find(m => m.isMine)?.sender;
+      if (topSender) {
+        setPov(topSender);
       }
     } catch (err) {
       setError(err.message || 'Failed to parse chat file');
@@ -77,11 +78,13 @@ export default function useChatParser() {
     messages,
     groups,
     systemMessages,
+    rawMessages: rawResult?.messages || [],
     stats,
     pov,
     loading,
     error,
     parsed,
+    senders: rawResult?.senders || [],
     parse,
     changePov,
     reset,

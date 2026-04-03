@@ -1,10 +1,15 @@
 import { useState } from 'react';
 import useChatParser from './hooks/useChatParser';
+import useChatAnalytics from './hooks/useChatAnalytics';
 import FileUploader from './FileUploader';
 import ChatView from './components/ChatView';
+import Dashboard from './components/Dashboard';
+
 export default function App() {
-  const { groups, systemMessages, stats, pov, parse, changePov, reset, parsed } = useChatParser();
+  const { groups, systemMessages, stats, pov, parse, changePov, reset, parsed, rawMessages, senders } = useChatParser();
+  const analytics = useChatAnalytics(rawMessages);
   const [fileName, setFileName] = useState(null);
+  const [view, setView] = useState('dashboard');
 
   const handleFileLoad = (rawText, name) => {
     parse(rawText);
@@ -14,26 +19,90 @@ export default function App() {
   const handleBack = () => {
     reset();
     setFileName(null);
+    setView('dashboard');
   };
 
   if (parsed && groups.length > 0) {
+    // Dashboard view with toggle to chat
+    if (view === 'dashboard') {
+      return (
+        <div className="flex flex-col h-screen bg-whatsapp-bg font-body text-whatsapp-text">
+          {/* Top bar */}
+          <div className="px-4 py-2 bg-whatsapp-panel border-b border-whatsapp-divider flex items-center gap-3 shrink-0">
+            <button
+              onClick={handleBack}
+              className="w-8 h-8 rounded-full flex items-center justify-center text-whatsapp-text-secondary hover:bg-white/[0.05] transition-colors shrink-0"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-[14px] font-semibold text-whatsapp-text">WhatsApp Analytics</h2>
+              {fileName && <p className="text-[11px] text-whatsapp-text-secondary truncate">{fileName}</p>}
+            </div>
+            <span className="text-[11px] text-whatsapp-text-secondary tabular-nums hidden sm:block">
+              {(stats.total || 0).toLocaleString()} msgs
+            </span>
+            <button
+              onClick={() => setView('chat')}
+              className="text-[12px] px-3 py-1.5 rounded-lg bg-whatsapp-green/15 text-whatsapp-green font-medium hover:bg-whatsapp-green/25 transition-colors shrink-0"
+            >
+              View Chat
+            </button>
+          </div>
+
+          <div className="flex-1 min-h-0">
+            <Dashboard
+              stats={{ ...stats, ...analytics }}
+              rawMessages={rawMessages}
+            />
+          </div>
+        </div>
+      );
+    }
+
+    // Chat view with toggle back to dashboard
     return (
-      <ChatView
-        groups={groups}
-        systemMessages={systemMessages}
-        stats={stats}
-        pov={pov}
-        onBack={handleBack}
-        onPovChange={changePov}
-      />
+      <div className="flex flex-col h-screen bg-whatsapp-bg font-body text-whatsapp-text">
+        {/* Toggle bar */}
+        <div className="px-4 py-2 bg-whatsapp-panel border-b border-whatsapp-divider flex items-center gap-3 shrink-0">
+          <button
+            onClick={handleBack}
+            className="w-8 h-8 rounded-full flex items-center justify-center text-whatsapp-text-secondary hover:bg-white/[0.05] transition-colors shrink-0"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M19 12H5M12 19l-7-7 7-7" />
+            </svg>
+          </button>
+          <h2 className="text-[14px] font-semibold text-whatsapp-text">Chat View</h2>
+          <div className="flex-1" />
+          <button
+            onClick={() => setView('dashboard')}
+            className="text-[12px] px-3 py-1.5 rounded-lg bg-whatsapp-green/15 text-whatsapp-green font-medium hover:bg-whatsapp-green/25 transition-colors shrink-0"
+          >
+            View Dashboard
+          </button>
+        </div>
+
+        <div className="flex-1 min-h-0">
+          <ChatView
+            groups={groups}
+            systemMessages={systemMessages}
+            stats={stats}
+            pov={pov}
+            onPovChange={changePov}
+          />
+        </div>
+      </div>
     );
   }
 
+  // Upload page
   return (
     <div className="h-screen flex flex-col bg-whatsapp-bg font-body text-whatsapp-text">
       <div className="flex-1 flex items-center justify-center p-6">
         <div className="w-full max-w-xl animate-fade-up">
-          {/* Header */}
           <div className="text-center mb-8">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-whatsapp-dark/60 mb-5">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
@@ -44,14 +113,12 @@ export default function App() {
               WhatsApp Chat Viewer
             </h1>
             <p className="text-sm text-whatsapp-text-secondary max-w-xs mx-auto">
-              Upload an exported WhatsApp chat file (.txt) to view it in a clean, familiar interface
+              Upload an exported WhatsApp chat file (.txt) to view analytics and messages
             </p>
           </div>
 
-          {/* Upload area */}
           <FileUploader onFileLoad={handleFileLoad} />
 
-          {/* Footer hint */}
           {!fileName && (
             <div className="mt-8 text-center animate-fade-up">
               <p className="text-xs text-whatsapp-text-secondary">
@@ -60,7 +127,6 @@ export default function App() {
             </div>
           )}
 
-          {/* File info */}
           {fileName && (
             <div className="mt-4 flex items-center justify-center gap-2 text-xs text-whatsapp-text-secondary animate-fade-up">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">

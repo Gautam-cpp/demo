@@ -2,8 +2,23 @@ const MESSAGE_RE = /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\
 const SYSTEM_RE = /^(\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}),?\s+(\d{1,2}:\d{2}(?::\d{2})?(?:\s*[APap][Mm])?)\s*-\s*(.+)$/;
 
 function parseDate(raw) {
-  const cleaned = raw.replace(/-/g, '/');
-  return new Date(cleaned);
+  // WhatsApp uses dd/mm/yyyy (or dd-mm-yyyy)
+  // JS Date parses mm/dd/yyyy, so we must split manually
+  const cleaned = raw.trim().replace(/-/g, '/');
+  const parts = cleaned.split('/');
+  if (parts.length !== 3) return new Date(cleaned); // fallback
+
+  let day = parseInt(parts[0], 10);
+  let month = parseInt(parts[1], 10) - 1; // JS months are 0-indexed
+  let year = parseInt(parts[2], 10);
+
+  // Handle 2-digit years
+  if (year < 100) year += year < 70 ? 2000 : 1900;
+
+  const date = new Date(year, month, day);
+  // If still invalid (e.g. month out of range), return as-is
+  if (isNaN(date.getTime())) return new Date(cleaned);
+  return date;
 }
 
 function parseTimestamp(dateRaw, timeRaw) {
