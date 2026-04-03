@@ -1,1 +1,32 @@
-.env*
+# Virtual Environment (Crucial)
+.venv/
+venv/
+env/
+ENV/
+
+# Environment Variables (Secrets)
+.env
+.flaskenv
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Databases (Local development)
+*.sqlite3
+*.db
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Testing and Coverage
+.pytest_cache/
+.coverage
+htmlcov/
