@@ -18,6 +18,7 @@ export default function App() {
     // Parse client-side
     parse(rawText);
     setFileName(name);
+    setView('dashboard'); // Show dashboard by default after upload
 
     // Upload to backend for RAG (this may take a while for indexing)
     const blob = new Blob([rawText], { type: 'text/plain' });

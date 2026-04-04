@@ -19,6 +19,23 @@
   --font-body: 'Work Sans', sans-serif;
 }
 
+/* Skeuomorphic Design Elements */
+:root {
+  /* Background textures and patterns */
+  --bg-main: #0B141A;
+  --bg-panel: rgba(17, 27, 33, 0.85);
+  --bg-panel-light: rgba(255, 255, 255, 0.03);
+  --bg-gradient: linear-gradient(135deg, #0B141A 0%, #111B21 100%);
+  --border-light: rgba(255, 255, 255, 0.1);
+  --border-dark: rgba(0, 0, 0, 0.3);
+  --shadow-light: 0 2px 4px rgba(0, 0, 0, 0.3);
+  --shadow-medium: 0 4px 8px rgba(0, 0, 0, 0.4);
+  --shadow-deep: 0 6px 12px rgba(0, 0, 0, 0.5);
+  --inner-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.4);
+  --highlight: rgba(255, 255, 255, 0.1);
+  --press-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
 * {
   scrollbar-width: thin;
   scrollbar-color: #374045 transparent;
@@ -37,14 +54,125 @@
   border-radius: 3px;
 }
 
+/* Background with subtle texture and depth */
+body {
+  background: var(--bg-gradient);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(37, 211, 102, 0.08) 0%, transparent 20%),
+    radial-gradient(circle at 80% 70%, rgba(18, 140, 126, 0.06) 0%, transparent 20%);
+  background-attachment: fixed;
+}
+
+/* Enhanced focus outline */
+svg:focus,
+.recharts-wrapper:focus {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(37, 211, 102, 0.3);
+}
+
+/* Skeuomorphic button styles */
+.btn-skeuomorphic {
+  @apply transition-all duration-200 ease-in-out;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-light);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(5px);
+}
+
+.btn-skeuomorphic:hover {
+  background: var(--bg-panel-light);
+  box-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
+}
+
+.btn-skeuomorphic:active {
+  box-shadow:
+    var(--press-shadow),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  transform: translateY(1px);
+}
+
+/* Skeuomorphic panel/card styles */
+.panel-skeuomorphic {
+  @apply bg-whatsapp-panel/80 backdrop-blur-md;
+  border: 1px solid var(--border-light);
+  box-shadow:
+    0 4px 6px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.panel-skeuomorphic:hover {
+  box-shadow:
+    0 6px 8px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Skeuomorphic input styles */
+.input-skeuomorphic {
+  @apply bg-whatsapp-input/70 backdrop-blur-sm;
+  border: 1px solid var(--border-light);
+  box-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.input-skeuomorphic:focus {
+  border-color: var(--color-whatsapp-teal);
+  box-shadow:
+    0 0 0 2px rgba(18, 140, 126, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+/* Skeuomorphic message bubble styles */
+.bubble-skeuomorphic {
+  @apply rounded-lg px-3 py-2 transition-all duration-150;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+.bubble-skeuomorphic.isMine {
+  background: var(--color-whatsapp-bubble-light);
+  border-top-right-radius: 4px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.1);
+}
+
+.bubble-skeuomorphic:not(.isMine) {
+  background: var(--color-whatsapp-bubble-dark);
+  border-top-left-radius: 4px;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+}
+
+.bubble-skeuomorphic.isMine:hover {
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.25),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+}
+
+.bubble-skeuomorphic:not(.isMine):hover {
+  box-shadow:
+    0 2px 3px rgba(0, 0, 0, 0.25),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+}
+
+/* Enhanced animations with depth */
 @keyframes bubble-in {
   from {
     opacity: 0;
     transform: translateY(8px) scale(0.97);
+    filter: blur(2px);
   }
   to {
     opacity: 1;
     transform: translateY(0) scale(1);
+    filter: blur(0);
   }
 }
 
@@ -56,10 +184,12 @@
   from {
     opacity: 0;
     transform: translateY(20px);
+    filter: blur(4px);
   }
   to {
     opacity: 1;
     transform: translateY(0);
+    filter: blur(0);
   }
 }
 
@@ -73,9 +203,14 @@
 }
 
 .animate-shimmer {
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255,255,255,0.06),
+    transparent
+  );
   background-size: 200% 100%;
-  animation: shimmer 2s ease-in-out infinite;
+  animation: shimmer 2.5s ease-in-out infinite;
 }
 
 @keyframes bounce {
@@ -83,11 +218,14 @@
   40% { transform: translateY(-4px); }
 }
 
-/* Remove focus outline border on Recharts graphs */
-svg:focus {
-  outline: none;
+@keyframes press {
+  0% { transform: scale(1); }
+  50% { transform: scale(0.98); }
+  100% { transform: scale(1); }
 }
 
+/* Remove focus outline border on Recharts graphs */
+svg:focus,
 .recharts-wrapper:focus {
   outline: none;
 }

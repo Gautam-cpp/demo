@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8"><title>Codebase Explorer</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; margin: 0; background: #1a1a2e; color: #eee; }
+    .container { display: flex; height: 100vh; }
+    .sidebar { width: 280px; background: #252542; padding: 20px; border-right: 1px solid #3d3d5c; overflow-y: auto; flex-shrink: 0; }
+    .main { flex: 1; padding: 20px; overflow-y: auto; }
+    h1 { margin: 0 0 10px 0; font-size: 18px; }
+    h2 { margin: 20px 0 10px 0; font-size: 14px; color: #888; text-transform: uppercase; }
+    .stat { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #3d3d5c; }
+    .stat-value { font-weight: bold; }
+    .bar-row { display: flex; align-items: center; margin: 6px 0; }
+    .bar-label { width: 55px; font-size: 12px; color: #aaa; }
+    .bar { height: 18px; border-radius: 3px; }
+    .bar-pct { margin-left: 8px; font-size: 12px; color: #666; }
+    .tree { list-style: none; padding-left: 20px; }
+    details { cursor: pointer; }
+    summary { padding: 4px 8px; border-radius: 4px; }
+    summary:hover { background: #2d2d44; }
+    .folder { color: #ffd700; }
+    .file { display: flex; align-items: center; padding: 4px 8px; border-radius: 4px; }
+    .file:hover { background: #2d2d44; }
+    .size { color: #888; margin-left: auto; font-size: 12px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; }
+  </style>
+</head><body>
+  <div class="container">
+    <div class="sidebar">
+      <h1>📊 Summary</h1>
+      <div class="stat"><span>Files</span><span class="stat-value">86</span></div>
+      <div class="stat"><span>Directories</span><span class="stat-value">18</span></div>
+      <div class="stat"><span>Total size</span><span class="stat-value">311.6 KB</span></div>
+      <div class="stat"><span>File types</span><span class="stat-value">11</span></div>
+      <h2>By file type</h2>
+      <div class="bar-row"><span class="bar-label">.jsx</span><div class="bar" style="width:28.49442821865951%;background:#61dafb"></div><span class="bar-pct">28.5%</span></div><div class="bar-row"><span class="bar-label">.yaml</span><div class="bar" style="width:22.118530403499754%;background:#cb171e"></div><span class="bar-pct">22.1%</span></div><div class="bar-row"><span class="bar-label">.py</span><div class="bar" style="width:16.315479398824223%;background:#3776ab"></div><span class="bar-pct">16.3%</span></div><div class="bar-row"><span class="bar-label">.png</span><div class="bar" style="width:14.076425536182107%;background:#6b7280"></div><span class="bar-pct">14.1%</span></div><div class="bar-row"><span class="bar-label">.svg</span><div class="bar" style="width:8.582674204344611%;background:#6b7280"></div><span class="bar-pct">8.6%</span></div><div class="bar-row"><span class="bar-label">.js</span><div class="bar" style="width:6.230805871366434%;background:#f7df1e"></div><span class="bar-pct">6.2%</span></div><div class="bar-row"><span class="bar-label">.md</span><div class="bar" style="width:2.1033631247101297%;background:#083fa1"></div><span class="bar-pct">2.1%</span></div><div class="bar-row"><span class="bar-label">.css</span><div class="bar" style="width:1.7307619990724146%;background:#264de4"></div><span class="bar-pct">1.7%</span></div>
+    </div>
+    <div class="main">
+      <h1>📁 wca</h1>
+      <ul class="tree" id="root"></ul>
+    </div>
+  </div>
+  <script>
+    const data = {"name": "wca", "children": [{"name": "README.md", "size": 5685, "ext": ".md"}, {"name": "client", "children": [{"name": "README.md", "size": 1027, "ext": ".md"}, {"name": "eslint.config.js", "size": 758, "ext": ".js"}, {"name": "index.html", "size": 372, "ext": ".html"}, {"name": "index.py", "size": 1266, "ext": ".py"}, {"name": "package.json", "size": 692, "ext": ".json"}, {"name": "pnpm-lock.yaml", "size": 70582, "ext": ".yaml"}, {"name": "public", "children": [{"name": "favicon.svg", "size": 9522, "ext": ".svg"}, {"name": "icons.svg", "size": 5031, "ext": ".svg"}], "size": 14553}, {"name": "src", "children": [{"name": "App.css", "size": 0, "ext": ".css"}, {"name": "App.jsx", "size": 7405, "ext": ".jsx"}, {"name": "FileUploader.jsx", "size": 5581, "ext": ".jsx"}, {"name": "assets", "children": [{"name": "hero.png", "size": 44919, "ext": ".png"}, {"name": "react.svg", "size": 4126, "ext": ".svg"}, {"name": "vite.svg", "size": 8709, "ext": ".svg"}], "size": 57754}, {"name": "components", "children": [{"name": "ChatView.jsx", "size": 14618, "ext": ".jsx"}, {"name": "Dashboard.jsx", "size": 10932, "ext": ".jsx"}, {"name": "MessageBubble.jsx", "size": 3979, "ext": ".jsx"}, {"name": "RAGPlayground.jsx", "size": 14211, "ext": ".jsx"}, {"name": "charts", "children": [{"name": "ActivityCalendar.jsx", "size": 9527, "ext": ".jsx"}, {"name": "ChatTimelineChart.jsx", "size": 5940, "ext": ".jsx"}, {"name": "MessageLengthHistogram.jsx", "size": 1153, "ext": ".jsx"}, {"name": "MessagesPerUserChart.jsx", "size": 3440, "ext": ".jsx"}, {"name": "MonthlyBarChart.jsx", "size": 1472, "ext": ".jsx"}, {"name": "ResponseHeatmap.jsx", "size": 6523, "ext": ".jsx"}, {"name": "TimeOfDayChart.jsx", "size": 2658, "ext": ".jsx"}, {"name": "WeekdayChart.jsx", "size": 1516, "ext": ".jsx"}], "size": 32229}, {"name": "ui", "children": [{"name": "SectionWrapper.jsx", "size": 256, "ext": ".jsx"}, {"name": "StatCard.jsx", "size": 824, "ext": ".jsx"}, {"name": "Tabs.jsx", "size": 664, "ext": ".jsx"}], "size": 1744}], "size": 77713}, {"name": "hooks", "children": [{"name": "useChatAnalytics.js", "size": 1482, "ext": ".js"}, {"name": "useChatParser.js", "size": 2403, "ext": ".js"}], "size": 3885}, {"name": "index.css", "size": 5523, "ext": ".css"}, {"name": "main.jsx", "size": 229, "ext": ".jsx"}, {"name": "services", "children": [{"name": "api.js", "size": 859, "ext": ".js"}], "size": 859}, {"name": "utils", "children": [{"name": "analytics.js", "size": 8739, "ext": ".js"}, {"name": "chatParser.js", "size": 5450, "ext": ".js"}], "size": 14189}], "size": 173138}, {"name": "vite.config.js", "size": 192, "ext": ".js"}], "size": 262580}, {"name": "pyrightconfig.json", "size": 45, "ext": ".json"}, {"name": "server", "children": [{"name": "app", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "api", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "chat.py", "size": 965, "ext": ".py"}, {"name": "upload.py", "size": 2269, "ext": ".py"}], "size": 3234}, {"name": "core", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "config.py", "size": 498, "ext": ".py"}, {"name": "embedding_provider.py", "size": 305, "ext": ".py"}, {"name": "llm_provider.py", "size": 241, "ext": ".py"}, {"name": "pinecone_client.py", "size": 1109, "ext": ".py"}], "size": 2153}, {"name": "retrievers", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "bm25_retriever.py", "size": 284, "ext": ".py"}, {"name": "hybrid_retriever.py", "size": 524, "ext": ".py"}, {"name": "vector_retriever.py", "size": 637, "ext": ".py"}], "size": 1445}, {"name": "schemas", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "chat_schema.py", "size": 391, "ext": ".py"}], "size": 391}, {"name": "services", "children": [{"name": "__init__.py", "size": 0, "ext": ".py"}, {"name": "agent_service.py", "size": 2869, "ext": ".py"}, {"name": "indexing_service.py", "size": 2230, "ext": ".py"}, {"name": "ingestion_service.py", "size": 516, "ext": ".py"}, {"name": "parser_service.py", "size": 2844, "ext": ".py"}, {"name": "rag_service.py", "size": 1632, "ext": ".py"}, {"name": "retrieval_service.py", "size": 4189, "ext": ".py"}, {"name": "tool_service.py", "size": 1831, "ext": ".py"}], "size": 16111}, {"name": "tools", "children": [{"name": "__init__.py", "size": 1, "ext": ".py"}, {"name": "anomaly_detection_tool.py", "size": 1502, "ext": ".py"}, {"name": "clustering_tool.py", "size": 1121, "ext": ".py"}, {"name": "comparison_tool.py", "size": 1308, "ext": ".py"}, {"name": "conversation_flow_tool.py", "size": 825, "ext": ".py"}, {"name": "emoji_analysis_tool.py", "size": 1253, "ext": ".py"}, {"name": "entity_extraction_tool.py", "size": 894, "ext": ".py"}, {"name": "intent_classifier_tool.py", "size": 1222, "ext": ".py"}, {"name": "keyword_tool.py", "size": 1862, "ext": ".py"}, {"name": "language_detection_tool.py", "size": 1537, "ext": ".py"}, {"name": "question_answering_tool.py", "size": 869, "ext": ".py"}, {"name": "readability_tool.py", "size": 931, "ext": ".py"}, {"name": "response_time_tool.py", "size": 1515, "ext": ".py"}, {"name": "sarcasm_tool.py", "size": 715, "ext": ".py"}, {"name": "sentiment_tool.py", "size": 2582, "ext": ".py"}, {"name": "streak_tool.py", "size": 1200, "ext": ".py"}, {"name": "summarization_tool.py", "size": 1400, "ext": ".py"}, {"name": "topic_detection_tool.py", "size": 792, "ext": ".py"}, {"name": "toxicity_tool.py", "size": 1488, "ext": ".py"}, {"name": "translation_tool.py", "size": 1258, "ext": ".py"}, {"name": "trend_analysis_tool.py", "size": 718, "ext": ".py"}, {"name": "user_activity_tool.py", "size": 844, "ext": ".py"}], "size": 25837}], "size": 49171}, {"name": "main.py", "size": 1627, "ext": ".py"}, {"name": "requirements.txt", "size": 0, "ext": ".txt"}], "size": 50798}], "size": 319108};
+    const colors = {".js": "#f7df1e", ".ts": "#3178c6", ".py": "#3776ab", ".go": "#00add8", ".rs": "#dea584", ".rb": "#cc342d", ".css": "#264de4", ".html": "#e34c26", ".json": "#6b7280", ".md": "#083fa1", ".yaml": "#cb171e", ".yml": "#cb171e", ".mdx": "#083fa1", ".tsx": "#3178c6", ".jsx": "#61dafb", ".sh": "#4eaa25"};
+    function fmt(b) { if (b < 1024) return b + ' B'; if (b < 1048576) return (b/1024).toFixed(1) + ' KB'; return (b/1048576).toFixed(1) + ' MB'; }
+    function render(node, parent) {
+      if (node.children) {
+        const det = document.createElement('details');
+        det.open = parent === document.getElementById('root');
+        det.innerHTML = `<summary><span class="folder">📁 ${node.name}</span><span class="size">${fmt(node.size)}</span></summary>`;
+        const ul = document.createElement('ul'); ul.className = 'tree';
+        node.children.sort((a,b) => (b.children?1:0)-(a.children?1:0) || a.name.localeCompare(b.name));
+        node.children.forEach(c => render(c, ul));
+        det.appendChild(ul);
+        const li = document.createElement('li'); li.appendChild(det); parent.appendChild(li);
+      } else {
+        const li = document.createElement('li'); li.className = 'file';
+        li.innerHTML = `<span class="dot" style="background:${colors[node.ext]||'#6b7280'}"></span>${node.name}<span class="size">${fmt(node.size)}</span>`;
+        parent.appendChild(li);
+      }
+    }
+    data.children.forEach(c => render(c, document.getElementById('root')));
+  </script>
+</body></html>

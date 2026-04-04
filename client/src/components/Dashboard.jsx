@@ -13,7 +13,7 @@ import Tabs from './ui/Tabs';
 
 function FunStat({ user, stats }) {
   return (
-    <div className="bg-whatsapp-bubble-dark rounded-xl px-4 py-4">
+    <div className="bg-whatsapp-bubble-dark/80 backdrop-blur rounded-xl px-4 py-4 panel-skeuomorphic">
       <h4 className="text-[13px] font-semibold text-whatsapp-text mb-3">{user}</h4>
       <div className="space-y-2.5">
         <div className="flex justify-between">

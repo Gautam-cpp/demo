@@ -83,6 +83,7 @@ function FileUploader({ onFileLoad }) {
         className={`
           relative cursor-pointer rounded-2xl border-2 border-dashed
           transition-all duration-300 ease-out
+          btn-skeuomorphic
           ${dragging
             ? 'border-whatsapp-green bg-whatsapp-green/10 scale-[1.02]'
             : 'border-whatsapp-input hover:border-whatsapp-teal/60 hover:bg-white/[0.02]'}
