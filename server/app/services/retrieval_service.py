@@ -6,10 +6,10 @@ from llama_index.retrievers.bm25 import BM25Retriever
 from llama_index.vector_stores.pinecone import PineconeVectorStore
 from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core.schema import TextNode
+from llama_index.core import Document
 from app.core.embedding_provider import get_embeddings
 from app.core.pinecone_client import get_index
 from app.core.config import settings
-from app.services.indexing_service import build_documents
 
 logger = logging.getLogger(__name__)
 
@@ -20,7 +20,13 @@ _indexed_nodes = []
 def _build_nodes_from_messages(messages: list):
     """Create indexed nodes from raw messages for retrieval."""
     global _indexed_nodes
-    docs = build_documents(messages)
+    docs = []
+    for m in messages:
+        text = f"{m['sender']}: {m['message']}"
+        docs.append(Document(
+            text=text,
+            metadata={k: v for k, v in m.items() if k not in ("sender", "message")},
+        ))
     splitter = SentenceSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
@@ -72,7 +78,11 @@ def get_hybrid_retriever(messages: list):
     Settings.embed_model = get_embeddings()
 
     pinecone_index = get_index()
-    vector_store = PineconeVectorStore(pinecone_index=pinecone_index)
+    file_name = messages[0].get("file_name", "unknown") if messages else "unknown"
+    vector_store = PineconeVectorStore(
+        pinecone_index=pinecone_index,
+        namespace=file_name
+    )
 
     try:
         vector_index = VectorStoreIndex.from_vector_store(vector_store, embed_model=get_embeddings())

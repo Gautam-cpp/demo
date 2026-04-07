@@ -1,9 +1,9 @@
 import logging
+import time
 from llama_index.core import Document, Settings
-from llama_index.core.node_parser import SemanticSplitterNodeParser, SentenceSplitter
+from llama_index.core.node_parser import SentenceSplitter
 from llama_index.core import VectorStoreIndex
 from llama_index.vector_stores.pinecone import PineconeVectorStore
-from llama_index.core.storage.index_store import SimpleIndexStore
 from app.core.embedding_provider import get_embeddings
 from app.core.pinecone_client import get_index
 from app.core.config import settings
@@ -11,14 +11,17 @@ from app.core.config import settings
 logger = logging.getLogger(__name__)
 
 
-def build_documents(messages: list) -> list:
+def build_documents(messages: list, file_name: str) -> list:
     """Convert parsed messages into LlamaIndex Documents with metadata."""
     docs = []
+    created_at = int(time.time() * 1000)
     for m in messages:
         text = f"{m['sender']}: {m['message']}"
         docs.append(Document(
             text=text,
             metadata={
+                "file_name": file_name,
+                "created_at": created_at,
                 "sender": m.get("sender", "unknown"),
                 "date": m.get("date", "unknown"),
                 "time": m.get("time", "unknown"),
@@ -30,26 +33,21 @@ def build_documents(messages: list) -> list:
     return docs
 
 
-def index_documents(messages: list) -> VectorStoreIndex:
-    """Index documents using semantic chunking and store in Pinecone."""
+def index_documents(messages: list, file_name: str = "unknown") -> VectorStoreIndex:
+    """Index documents using SentenceSplitter and store in Pinecone."""
     embed_model = get_embeddings()
     Settings.embed_model = embed_model
 
-    docs = build_documents(messages)
+    docs = build_documents(messages, file_name)
     logger.info(f"Building {len(docs)} documents for indexing")
 
-    # Semantic chunking with sliding window fallback
-    splitter = SemanticSplitterNodeParser(
-        buffer_size=settings.chunk_overlap,
-        breakpoint_percentile_threshold=85,
-        embed_model=embed_model,
+    pinecone_index = get_index()
+    vector_store = PineconeVectorStore(
+        pinecone_index=pinecone_index,
+        namespace=file_name
     )
 
-    pinecone_index = get_index()
-    vector_store = PineconeVectorStore(pinecone_index=pinecone_index)
-
-    # Batch index with SentenceSplitter for reliability
-    sent_splitter = SentenceSplitter(
+    splitter = SentenceSplitter(
         chunk_size=settings.chunk_size,
         chunk_overlap=settings.chunk_overlap,
     )
@@ -57,7 +55,7 @@ def index_documents(messages: list) -> VectorStoreIndex:
     index = VectorStoreIndex.from_documents(
         docs,
         vector_store=vector_store,
-        transformations=[sent_splitter],
+        transformations=[splitter],
         embed_model=embed_model,
     )
     logger.info(f"Successfully indexed {len(docs)} documents")

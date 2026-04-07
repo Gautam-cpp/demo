@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     pinecone_api_key: str
     pinecone_index_name: str = "wca-index"
     openrouter_model: str = "qwen/qwen3.6-plus:free"
-    fireworks_embedding_model: str = "nomic-ai/nomic-embed-text-v1.5"
+    fireworks_embedding_model: str = "fireworks/glm-4p5"
     pinecone_dimension: int = 768
     chunk_size: int = 512
     chunk_overlap: int = 64

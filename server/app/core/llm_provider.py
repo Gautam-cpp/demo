@@ -7,5 +7,7 @@ def get_llm() -> ChatOpenRouter:
     return ChatOpenRouter(
         model=settings.openrouter_model,
         api_key=settings.openrouter_api_key,
+        temperature=0,
+
     )
 

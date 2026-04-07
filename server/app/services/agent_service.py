@@ -1,4 +1,5 @@
 import logging
+import time
 from langchain.agents import create_agent
 from langchain_core.messages import HumanMessage, AIMessage
 from app.services.tool_service import get_all_tools
@@ -32,18 +33,40 @@ def agent_query(query: str, messages: list) -> dict:
     retrieval = query_with_context(retriever, query)
     context = retrieval["context"]
 
+    history_text = "\n".join(f"{h['role'].capitalize()}: {h['content']}" for h in _messages_store[-5:])
+
     system_prompt = (
         "You are a WhatsApp Chat Analyzer. You have access to chat data and various analysis tools.\n"
         "For general questions about the chat content, you can use the retrieved context directly.\n"
         "For specific analyses (sentiment, activity patterns, toxicity, etc.), use the appropriate tools.\n"
         "Be concise and informative. Don't explain your reasoning unless asked.\n"
+        f"\nRecent Conversation History:\n{history_text if history_text else 'None'}\n"
         f"\nRetrieved context:\n{context}\n"
     )
 
     agent = get_agent()
-    result = agent.invoke(
-        {"messages": [HumanMessage(content=f"{system_prompt}\n\nUser: {query}")]},
-    )
+    max_retries = 2
+    for attempt in range(1, max_retries + 1):
+        try:
+            result = agent.invoke(
+                {"messages": [HumanMessage(content=f"{system_prompt}\n\nUser: {query}")]},
+            )
+            break
+        except Exception as e:
+            if attempt < max_retries:
+                logger.warning(f"LLM attempt {attempt} failed, retrying in 3s: {e}")
+                time.sleep(3)
+                # Reset agent to clear stale state
+                global _agent
+                _agent = None
+                agent = get_agent()
+            else:
+                logger.error(f"Chat query failed after {max_retries} attempts: {e}")
+                return {
+                    "response": "Sorry, the AI service is temporarily unavailable. Please try again in a moment.",
+                    "tools_used": [],
+                    "context_count": retrieval["count"],
+                }
 
     # Extract the final AI response
     ai_message = ""
