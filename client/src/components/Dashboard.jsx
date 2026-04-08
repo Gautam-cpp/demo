@@ -90,7 +90,7 @@ export default function Dashboard({ stats, rawMessages }) {
   return (
     <div className="flex flex-col h-full min-h-0 bg-whatsapp-bg font-body text-whatsapp-text">
       {/* Tabs */}
-      <div className="px-4 py-2 bg-whatsapp-panel border-b border-whatsapp-divider shrink-0">
+      <div className="px-4 py-3 bg-whatsapp-panel/60 backdrop-blur-xl border-b border-white/[0.04] shrink-0">
         <div className="max-w-3xl mx-auto">
           <Tabs tabs={TABS} active={activeTab} onChange={setActiveTab} />
         </div>

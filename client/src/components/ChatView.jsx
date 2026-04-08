@@ -168,10 +168,10 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
   return (
     <div className="flex flex-col h-full min-h-0 bg-whatsapp-bg">
       {/* Chat header */}
-      <div className="flex items-center gap-3 px-4 py-2.5 bg-whatsapp-panel border-b border-whatsapp-divider z-10 shrink-0">
+      <div className="flex items-center gap-3 px-4 py-2.5 bg-whatsapp-panel/80 backdrop-blur-xl border-b border-white/[0.06] z-10 shrink-0">
         <button
           onClick={onBack}
-          className="w-8 h-8 rounded-full flex items-center justify-center text-whatsapp-text-secondary hover:bg-white/[0.05] transition-colors shrink-0"
+          className="w-8 h-8 rounded-xl flex items-center justify-center text-whatsapp-text-secondary/80 hover:bg-white/[0.06] hover:text-whatsapp-text transition-all duration-200 shrink-0"
         >
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M19 12H5M12 19l-7-7 7-7" />
@@ -181,14 +181,16 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
         {/* POV selector */}
         {onPovChange && stats.senders.length > 0 && (
           <div className="flex items-center gap-2 shrink-0">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="text-whatsapp-text-secondary">
-              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-              <circle cx="12" cy="7" r="4" />
-            </svg>
+            <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-whatsapp-teal/30 to-whatsapp-green/20 flex items-center justify-center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                <circle cx="12" cy="7" r="4" />
+              </svg>
+            </div>
             <select
               value={pov || ''}
               onChange={(e) => onPovChange(e.target.value)}
-              className="bg-whatsapp-input text-[12px] text-whatsapp-text rounded-md px-2 py-1 border border-whatsapp-divider outline-none focus:border-whatsapp-teal/50 transition-colors cursor-pointer"
+              className="bg-white/[0.04] text-[12px] text-whatsapp-text rounded-lg px-2 py-1.5 border border-white/[0.08] outline-none focus:border-whatsapp-teal/40 transition-colors cursor-pointer appearance-none pr-6"
             >
               <option value="" className="bg-whatsapp-panel">All participants</option>
               {stats.senders.map((s) => (
@@ -200,62 +202,69 @@ export default function ChatView({ groups, systemMessages, stats, onBack, pov, o
 
         <div className="flex-1 min-w-0" />
 
+        <span className="text-[11px] text-whatsapp-text-secondary/60 shrink-0 tabular-nums hidden sm:flex items-center gap-1 bg-white/[0.03] px-2 py-0.5 rounded-lg">
+          <span className="w-1.5 h-1.5 rounded-full bg-whatsapp-green/60" />
+          {totalMessages.toLocaleString()}
+        </span>
+
         {/* Search toggle */}
         <button
           onClick={searchOpen ? () => searchInputRef.current?.focus() : openSearch}
-          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-colors ${searchOpen ? 'bg-white/[0.08] text-whatsapp-text' : 'text-whatsapp-text-secondary hover:bg-white/[0.05] hover:text-whatsapp-text'}`}
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${searchOpen ? 'bg-whatsapp-green/15 text-whatsapp-green border border-whatsapp-green/20' : 'text-whatsapp-text-secondary/80 hover:bg-white/[0.06] hover:text-whatsapp-text'}`}
         >
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="11" cy="11" r="8" />
             <path d="M21 21l-4.35-4.35" />
           </svg>
         </button>
-
-        <span className="text-[11px] text-whatsapp-text-secondary shrink-0 tabular-nums hidden sm:block">
-          {totalMessages.toLocaleString()}
-        </span>
       </div>
 
       {/* Search bar */}
       {searchOpen && (
-        <div className="flex items-center gap-2 px-4 py-2 bg-whatsapp-panel border-b border-whatsapp-divider shrink-0 animate-fade-up">
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search in chat..."
-            className="flex-1 bg-transparent text-[13px] text-whatsapp-text outline-none placeholder:text-whatsapp-text-secondary"
-            onKeyDown={(e) => {
-              if (e.key === 'ArrowDown') { e.preventDefault(); goToResult(1); }
-              if (e.key === 'ArrowUp') { e.preventDefault(); goToResult(-1); }
-            }}
-          />
+        <div className="flex items-center gap-2 px-4 py-2 bg-whatsapp-panel/60 backdrop-blur-xl border-b border-white/[0.04] shrink-0 animate-fade-up">
+          <div className="flex-1 flex items-center gap-2 bg-white/[0.04] rounded-xl px-3 py-1.5 border border-white/[0.06] focus-within:border-whatsapp-teal/40 focus-within:bg-white/[0.06] transition-all duration-200">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="shrink-0 text-whatsapp-text-secondary/60">
+              <circle cx="11" cy="11" r="8" />
+              <path d="M21 21l-4.35-4.35" />
+            </svg>
+            <input
+              ref={searchInputRef}
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search in chat..."
+              className="flex-1 bg-transparent text-[13px] text-whatsapp-text outline-none placeholder:text-whatsapp-text-secondary/50"
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') { e.preventDefault(); goToResult(1); }
+                if (e.key === 'ArrowUp') { e.preventDefault(); goToResult(-1); }
+              }}
+            />
+          </div>
           <div className="flex items-center gap-0.5 shrink-0">
             {query.trim() && searchResults !== null && (
-              <span className="text-[11px] text-whatsapp-text-secondary tabular-nums pr-2 tabular-nums">
+              <span className="text-[11px] text-whatsapp-text-secondary/60 tabular-nums pr-2 tabular-nums">
                 {searchResults.length === 0 ? 'No results' : `${activeResult + 1} / ${searchResults.length}`}
               </span>
             )}
             <button
               onClick={() => goToResult(-1)}
               disabled={!searchResults?.length}
-              className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/[0.05] text-whatsapp-text-secondary transition-colors disabled:opacity-30 disabled:cursor-default"
+              className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/[0.06] text-whatsapp-text-secondary/60 transition-colors disabled:opacity-30 disabled:cursor-default"
             >
               <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 9L7 5L11 9" /></svg>
             </button>
             <button
               onClick={() => goToResult(1)}
               disabled={!searchResults?.length}
-              className="w-6 h-6 flex items-center justify-center rounded hover:bg-white/[0.05] text-whatsapp-text-secondary transition-colors disabled:opacity-30 disabled:cursor-default"
+              className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-white/[0.06] text-whatsapp-text-secondary/60 transition-colors disabled:opacity-30 disabled:cursor-default"
             >
               <svg width="12" height="12" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"><path d="M3 5L7 9L11 5" /></svg>
             </button>
           </div>
-          <div className="w-px h-4 bg-whatsapp-divider mx-1 shrink-0" />
+          <div className="w-px h-4 bg-white/[0.06] mx-1 shrink-0" />
           <button
             onClick={closeSearch}
-            className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/[0.08] text-whatsapp-text-secondary transition-colors"
+            className="w-7 h-7 flex items-center justify-center rounded-xl hover:bg-white/[0.08] text-whatsapp-text-secondary/60 transition-colors"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M18 6L6 18M6 6l12 12" /></svg>
           </button>
